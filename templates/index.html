@@ -1,0 +1,338 @@
+<html>
+    <head>
+        <title>Fake News Detector</title>
+        <style>
+            body {
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                max-width: 800px;
+                margin: 0 auto;
+                padding: 20px;
+                background-color: #f9f9f9;
+            }
+            textarea {
+                width: 100%;
+                height: 150px;
+                padding: 12px;
+                margin-bottom: 5px;
+                box-sizing: border-box;
+                border: 1px solid #ddd;
+                border-radius: 4px;
+                font-size: 14px;
+                resize: vertical;
+            }
+            .word-count {
+                font-size: 14px;
+                color: #666;
+                margin-bottom: 15px;
+                display: flex;
+                justify-content: space-between;
+            }
+            .word-count-error {
+                color: #d32f2f;
+                font-weight: bold;
+            }
+            button {
+                background-color: #4CAF50;
+                color: white;
+                padding: 12px 24px;
+                border: none;
+                border-radius: 4px;
+                cursor: pointer;
+                font-size: 16px;
+                transition: background-color 0.3s;
+            }
+            button:hover {
+                background-color: #45a049;
+                box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            }
+            button:disabled {
+                background-color: #cccccc;
+                cursor: not-allowed;
+                box-shadow: none;
+            }
+            .result {
+                margin-top: 25px;
+                padding: 20px;
+                border-radius: 8px;
+                border-left: 5px solid #ddd;
+                box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+                transition: all 0.3s ease;
+            }
+            .fake-news {
+                background-color: rgba(255, 76, 76, 0.1);
+                border-left-color: #ff4c4c;
+                color: #d32f2f;
+            }
+            .real-news {
+                background-color: rgba(76, 175, 80, 0.1);
+                border-left-color: #4CAF50;
+                color: #2e7d32;
+            }
+            .result-header {
+                display: flex;
+                align-items: center;
+                margin-bottom: 10px;
+            }
+            .result-icon {
+                font-size: 24px;
+                margin-right: 10px;
+            }
+            .result-title {
+                font-size: 22px;
+                font-weight: bold;
+                margin: 0;
+            }
+            .result-explanation {
+                margin-top: 15px;
+                font-size: 14px;
+                line-height: 1.5;
+            }
+            h1 {
+                color: #333;
+                margin-bottom: 25px;
+                padding-bottom: 10px;
+                border-bottom: 2px solid #eaeaea;
+            }
+            .instruction {
+                margin-bottom: 15px;
+                color: #555;
+            }
+            .examples-section {
+                margin-top: 40px;
+                padding-top: 20px;
+                border-top: 1px solid #eaeaea;
+            }
+            .examples-section h3 {
+                color: #555;
+                margin-bottom: 15px;
+            }
+            .examples-section ul {
+                padding-left: 20px;
+            }
+            .examples-section li {
+                margin-bottom: 8px;
+            }
+            .examples-section a {
+                color: #1e88e5;
+                text-decoration: none;
+            }
+            .examples-section a:hover {
+                text-decoration: underline;
+            }
+            .error-message {
+                color: #d32f2f;
+                background-color: rgba(255, 76, 76, 0.1);
+                padding: 10px;
+                margin-top: 10px;
+                border-radius: 4px;
+                display: none;
+            }
+            .feedback-section {
+                margin-top: 20px;
+                padding: 15px;
+                background-color: #f0f8ff;
+                border-radius: 5px;
+                border: 1px solid #d0e3ff;
+            }
+            .feedback-title {
+                font-size: 16px;
+                font-weight: bold;
+                margin-bottom: 10px;
+                color: #333;
+            }
+            .feedback-buttons {
+                display: flex;
+                gap: 10px;
+                margin-top: 10px;
+            }
+            .feedback-button {
+                flex: 1;
+                padding: 8px 15px;
+                border: none;
+                border-radius: 4px;
+                cursor: pointer;
+                font-size: 14px;
+                transition: all 0.2s;
+            }
+            .feedback-no {
+                background-color: #4a6da7;
+                color: white;
+            }
+            .feedback-yes {
+                background-color: #a74a4a;
+                color: white;
+            }
+            .feedback-button:hover {
+                opacity: 0.9;
+                transform: translateY(-2px);
+            }
+            .feedback-submitted {
+                margin-top: 10px;
+                padding: 10px;
+                background-color: #e8f5e9;
+                border-radius: 4px;
+                color: #2e7d32;
+                text-align: center;
+                display: none;
+            }
+            .confidence-score {
+                font-weight: bold;
+                margin-left: 8px;
+            }
+            .see-why-button {
+                background-color: #1e88e5; 
+                color: white;
+                padding: 5px 10px;
+                border: none;
+                border-radius: 4px;
+                cursor: pointer;
+                font-size: 12px;
+                margin-left: 15px;
+                vertical-align: middle;
+            }
+            .see-why-button:hover {
+                background-color: #157ac6;
+            }
+            .confidence-details {
+                margin-top: 10px;
+                padding: 10px;
+                background-color: #eef;
+                border-radius: 4px;
+                font-size: 13px;
+                display: none; 
+            }
+            .confidence-details p {
+                margin: 5px 0;
+                line-height: 1.4;
+            }
+            .feature-list {
+                font-size: 0.9em;
+                color: #555;
+                margin-left: 15px;
+            }
+            .feature-list strong {
+                color: #333;
+            }
+        </style>
+    </head>
+    <body>
+        <h1>Fake News Detector</h1>
+        <p class="instruction">Enter article text to analyze whether it's real or fake news:</p>
+        <form method="post" id="newsForm" onsubmit="return validateForm()">
+            <textarea name="news_text" id="newsText" placeholder="Paste article text..." oninput="updateWordCount()">{{ news_text }}</textarea>
+            <div class="word-count">
+                <span id="wordCountDisplay">Words: 0</span>
+                <span id="wordCountMinimum">Minimum required: 30 words</span>
+            </div>
+            <div id="errorMessage" class="error-message">Please enter at least 30 words for accurate analysis.</div>
+            <button type="submit" id="analyzeButton">Analyze Text</button>
+        </form>
+        
+        {% if result %}
+        <div class="result {% if 'FAKE' in result %}fake-news{% else %}real-news{% endif %}">
+            <div class="result-header">
+                <div class="result-icon">
+                    {% if 'FAKE' in result %}⚠️{% else %}✓{% endif %}
+                </div>
+                <h2 class="result-title">
+                    {% if 'FAKE' in result %}Fake News Detected{% else %}Real News Likely{% endif %}
+                </h2>
+            </div>
+            <div class="result-explanation">
+                <p><strong>Analysis:</strong> {{ result }} 
+                   <span class="confidence-score">({{ main_confidence|round(1) }}% confident)</span>
+                   <button type="button" class="see-why-button" onclick="toggleDetails()">See Why?</button>
+                </p>
+                <div id="confidenceDetails" class="confidence-details">
+                    <p><strong>Model Confidence Scores (Probability of being FAKE News):</strong></p>
+                    <p>Logistic Regression: {{ log_prob_fake|round(3) * 100 }}%</p>
+                    {% if top_fake_words or top_real_words %}
+                       <p class="feature-list"> &nbsp; &nbsp;↳ <strong>Keywords suggesting FAKE:</strong> {{ top_fake_words|join(', ') if top_fake_words else 'None found' }}</p>
+                       <p class="feature-list"> &nbsp; &nbsp;↳ <strong>Keywords suggesting REAL:</strong> {{ top_real_words|join(', ') if top_real_words else 'None found' }}</p>
+                    {% endif %}
+                    <p>Decision Tree: {{ dt_prob_fake|round(3) * 100 }}%</p>
+                    <p>Random Forest: {{ rf_prob_fake|round(3) * 100 }}%</p>
+                </div>
+            </div>
+            
+            
+            <div class="feedback-section">
+                <div class="feedback-title">Do you think this prediction is incorrect?</div>
+                <p>Your feedback helps improve the model. Was this prediction Correct?</p>
+                <div class="feedback-buttons">
+                    <form method="post" action="/feedback">
+                        <input type="hidden" name="text" value="{{ news_text }}">
+                        <input type="hidden" name="prediction" value="{{ result }}">
+                        <input type="hidden" name="is_incorrect" value="0">
+                        <button type="submit" class="feedback-button feedback-no">Yes, prediction is correct</button>
+                    </form>
+                    <form method="post" action="/feedback">
+                        <input type="hidden" name="text" value="{{ news_text }}">
+                        <input type="hidden" name="prediction" value="{{ result }}">
+                        <input type="hidden" name="is_incorrect" value="1">
+                        <button type="submit" class="feedback-button feedback-yes">No, prediction is wrong</button>
+                    </form>
+                </div>
+                {% if feedback_submitted %}
+                <div class="feedback-submitted" style="display: block;">
+                    Thank you for your feedback! We'll use it to improve our model.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+        
+        <script>
+            function updateWordCount() {
+                const text = document.getElementById('newsText').value;
+               
+                const wordCount = text ? text.trim().split(/\s+/).filter(word => word.length > 0).length : 0;
+                const wordCountDisplay = document.getElementById('wordCountDisplay');
+                const errorMessage = document.getElementById('errorMessage');
+                const analyzeButton = document.getElementById('analyzeButton');
+                
+                wordCountDisplay.textContent = `Words: ${wordCount}`;
+                
+                if (wordCount < 30) {
+                    wordCountDisplay.classList.add('word-count-error');
+                    errorMessage.style.display = 'block';
+                    analyzeButton.disabled = true;
+                } else {
+                    wordCountDisplay.classList.remove('word-count-error');
+                    errorMessage.style.display = 'none';
+                    analyzeButton.disabled = false;
+                }
+            }
+            
+            function validateForm() {
+                const text = document.getElementById('newsText').value;
+                 
+                const wordCount = text ? text.trim().split(/\s+/).filter(word => word.length > 0).length : 0;
+                
+                if (wordCount < 30) {
+                    document.getElementById('errorMessage').style.display = 'block';
+                    return false; 
+                }
+                
+                return true; 
+            }
+
+            function toggleDetails() {
+                const detailsDiv = document.getElementById('confidenceDetails');
+                if (detailsDiv.style.display === 'none' || detailsDiv.style.display === '') {
+                    detailsDiv.style.display = 'block';
+                } else {
+                    detailsDiv.style.display = 'none';
+                }
+            }
+            
+            window.onload = function() {
+                updateWordCount();
+                const detailsDiv = document.getElementById('confidenceDetails');
+                if (detailsDiv) {
+                    detailsDiv.style.display = 'none';
+                }
+            };
+        </script>
+    </body>
+</html>
